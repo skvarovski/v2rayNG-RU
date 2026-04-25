@@ -13,5 +13,15 @@ data class SubscriptionItem(
     var filter: String? = null,
     var allowInsecureUrl: Boolean = false,
     var userAgent: String? = null,
+    // REMNAWAVE-HWID: extended fields populated from response headers (all nullable / safe defaults).
+    var profileTitle: String?     = null,
+    var supportUrl: String?       = null,
+    var webPageUrl: String?       = null,
+    var userInfoDownload: Long    = 0L,
+    var userInfoTotal: Long       = 0L,
+    var userInfoExpire: Long      = 0L,
+    var refillDate: Long?         = null,
+    var announceText: String?     = null,
+    var lastSeenAnnounceHash: String? = null,
 )
 
