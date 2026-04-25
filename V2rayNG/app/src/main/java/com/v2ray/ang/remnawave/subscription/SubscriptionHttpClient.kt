@@ -19,6 +19,7 @@ import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_SUPPORT_URL
 import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_USERINFO
 import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_VER_OS
 import com.v2ray.ang.remnawave.hwid.HwidProvider
+import okhttp3.Credentials
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -44,6 +45,8 @@ object SubscriptionHttpClient {
         url: String,
         userAgent: String?,
         proxyPort: Int = 0,
+        proxyUsername: String? = null,
+        proxyPassword: String? = null,
         timeoutMs: Long = 15_000L,
         hwidOverride: String? = null,
     ): SubscriptionFetchResult {
@@ -53,7 +56,7 @@ object SubscriptionHttpClient {
             return SubscriptionFetchResult.NetworkError(t)
         }
 
-        val client = buildClient(proxyPort, timeoutMs)
+        val client = buildClient(proxyPort, proxyUsername, proxyPassword, timeoutMs)
         val request = Request.Builder()
             .url(url)
             .get()
@@ -94,7 +97,12 @@ object SubscriptionHttpClient {
         }
     }
 
-    private fun buildClient(proxyPort: Int, timeoutMs: Long): OkHttpClient {
+    private fun buildClient(
+        proxyPort: Int,
+        proxyUsername: String?,
+        proxyPassword: String?,
+        timeoutMs: Long,
+    ): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .followRedirects(true)
             .followSslRedirects(true)
@@ -103,6 +111,17 @@ object SubscriptionHttpClient {
             .readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
         if (proxyPort > 0) {
             builder.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", proxyPort)))
+            if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
+                builder.proxyAuthenticator { _, response ->
+                    if (response.request.header("Proxy-Authorization") != null) {
+                        null
+                    } else {
+                        response.request.newBuilder()
+                            .header("Proxy-Authorization", Credentials.basic(proxyUsername, proxyPassword))
+                            .build()
+                    }
+                }
+            }
         }
         return builder.build()
     }

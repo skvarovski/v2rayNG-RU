@@ -535,23 +535,41 @@ object AngConfigManager {
             val proxyUsername = SettingsManager.getSocksUsername()
             val proxyPassword = SettingsManager.getSocksPassword()
 
-            var configText = try {
-                val httpPort = SettingsManager.getHttpPort()
-                HttpUtil.getUrlContentWithUserAgent(url, userAgent, 15000, httpPort, proxyUsername, proxyPassword)
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.ANG_PACKAGE, "Update subscription: proxy not ready or other error", e)
-                ""
+            // REMNAWAVE-HWID: subscription fetch goes through SubscriptionHttpClient,
+            // which injects x-hwid headers and parses Remnawave response headers.
+            val httpPort = SettingsManager.getHttpPort()
+            val proxyResult = com.v2ray.ang.remnawave.subscription.SubscriptionHttpClient
+                .fetch(url, userAgent, proxyPort = httpPort, proxyUsername = proxyUsername, proxyPassword = proxyPassword)
+            val fetchResult = if (proxyResult is com.v2ray.ang.remnawave.subscription.SubscriptionFetchResult.NetworkError) {
+                LogUtil.e(AppConfig.ANG_PACKAGE, "Update subscription via proxy failed; retrying direct", proxyResult.cause)
+                com.v2ray.ang.remnawave.subscription.SubscriptionHttpClient
+                    .fetch(url, userAgent, proxyPort = 0)
+            } else {
+                proxyResult
             }
-            if (configText.isEmpty()) {
-                configText = try {
-                    HttpUtil.getUrlContentWithUserAgent(url, userAgent)
-                } catch (e: Exception) {
-                    LogUtil.e(AppConfig.TAG, "Update subscription: Failed to get URL content with user agent", e)
-                    ""
+            val configText: String = when (fetchResult) {
+                is com.v2ray.ang.remnawave.subscription.SubscriptionFetchResult.Success -> {
+                    com.v2ray.ang.remnawave.subscription.SubscriptionItemEnricher
+                        .applyProfileInfo(it.guid, fetchResult.info)
+                    fetchResult.body
                 }
-            }
-            if (configText.isEmpty()) {
-                return SubscriptionUpdateResult(failureCount = 1)
+                is com.v2ray.ang.remnawave.subscription.SubscriptionFetchResult.Denied -> {
+                    val payload = java.util.HashMap<String, String?>().apply {
+                        put("guid", it.guid)
+                        put("reason", fetchResult.reason.name)
+                        put("announce", fetchResult.announce)
+                    }
+                    com.v2ray.ang.util.MessageUtil.sendMsg2UI(
+                        com.v2ray.ang.AngApplication.application,
+                        com.v2ray.ang.remnawave.BuildConfigRemnawave.MSG_HWID_DENIED,
+                        payload,
+                    )
+                    return SubscriptionUpdateResult(failureCount = 1)
+                }
+                is com.v2ray.ang.remnawave.subscription.SubscriptionFetchResult.NetworkError -> {
+                    LogUtil.e(AppConfig.TAG, "Update subscription failed", fetchResult.cause)
+                    return SubscriptionUpdateResult(failureCount = 1)
+                }
             }
 
             val count = parseConfigViaSub(configText, it.guid, false)
