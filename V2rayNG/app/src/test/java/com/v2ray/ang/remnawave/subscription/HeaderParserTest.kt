@@ -1,13 +1,34 @@
 package com.v2ray.ang.remnawave.subscription
 
+import android.util.Base64
 import okhttp3.Headers
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.mockito.MockedStatic
+import org.mockito.Mockito.mockStatic
 
 class HeaderParserTest {
+
+    private lateinit var mockBase64: MockedStatic<Base64>
+
+    @Before
+    fun setUp() {
+        mockBase64 = mockStatic(Base64::class.java)
+        mockBase64.`when`<ByteArray> { Base64.decode(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt()) }
+            .thenAnswer { invocation ->
+                java.util.Base64.getDecoder().decode(invocation.arguments[0] as String)
+            }
+    }
+
+    @After
+    fun tearDown() {
+        mockBase64.close()
+    }
 
     private fun headers(vararg pairs: Pair<String, String>): Headers =
         Headers.Builder().apply { pairs.forEach { (k, v) -> add(k, v) } }.build()

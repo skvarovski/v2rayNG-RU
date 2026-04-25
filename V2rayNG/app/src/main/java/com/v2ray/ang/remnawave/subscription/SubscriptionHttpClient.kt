@@ -10,7 +10,7 @@ import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_REFILL_DATE
 import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_SUPPORT_URL
 import com.v2ray.ang.remnawave.BuildConfigRemnawave.HEADER_USERINFO
 import okhttp3.Headers
-import java.util.Base64
+import android.util.Base64
 
 object SubscriptionHttpClient {
 
@@ -62,7 +62,7 @@ object SubscriptionHttpClient {
     fun decodeBase64Header(raw: String?): String? {
         if (raw == null || !raw.startsWith("base64:")) return null
         val payload = raw.removePrefix("base64:")
-        return runCatching { String(Base64.getDecoder().decode(payload), Charsets.UTF_8) }
+        return runCatching { String(Base64.decode(payload, Base64.DEFAULT), Charsets.UTF_8) }
             .getOrNull()
     }
 
