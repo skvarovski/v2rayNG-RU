@@ -318,6 +318,12 @@
             android:summary="%s"
             android:title="@string/title_mode" />
 
+        <!-- REMNAWAVE-HWID -->
+        <Preference
+            android:key="rw_hwid_info"
+            android:title="@string/rw_pref_hwid_info_title"
+            android:summary="@string/rw_pref_hwid_info_summary" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

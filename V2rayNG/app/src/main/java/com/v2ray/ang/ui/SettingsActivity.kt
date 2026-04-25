@@ -65,6 +65,12 @@ class SettingsActivity : BaseActivity() {
 
             addPreferencesFromResource(R.xml.pref_settings)
 
+            // REMNAWAVE-HWID:
+            findPreference<androidx.preference.Preference>("rw_hwid_info")?.setOnPreferenceClickListener {
+                activity?.let { com.v2ray.ang.remnawave.ui.HwidInfoPreference.show(it) }
+                true
+            }
+
             initPreferenceSummaries()
 
             localDns?.setOnPreferenceChangeListener { _, any ->
