@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REMNAWAVE-HWID: keep all keys prefixed `rw_` so they merge cleanly. -->
+<resources>
+    <string name="rw_hwid_denial_title_max_devices">Device limit reached</string>
+    <string name="rw_hwid_denial_title_not_supported">Device not registered</string>
+    <string name="rw_hwid_denial_default_max_devices">You have reached the maximum number of devices for this subscription. Remove a device in the panel or contact support.</string>
+    <string name="rw_hwid_denial_default_not_supported">This subscription requires a device identifier. Please update your app or contact support.</string>
+    <string name="rw_hwid_denial_btn_retry">Retry</string>
+    <string name="rw_hwid_denial_btn_copy_hwid">Copy HWID</string>
+    <string name="rw_hwid_denial_btn_ok">OK</string>
+    <string name="rw_hwid_copied">Device identifier copied</string>
+    <string name="rw_hwid_unavailable">Could not determine device identifier — try rebooting the device.</string>
+
+    <string name="rw_sub_info_title">Subscription</string>
+    <string name="rw_sub_info_traffic">Traffic: %1$s / %2$s</string>
+    <string name="rw_sub_info_traffic_unlimited">Traffic: %1$s used (unlimited)</string>
+    <string name="rw_sub_info_expire">Expires: %1$s</string>
+    <string name="rw_sub_info_no_expiry">No expiry</string>
+    <string name="rw_sub_info_refill">Resets in %1$s</string>
+    <string name="rw_sub_info_btn_support">Support</string>
+    <string name="rw_sub_info_btn_open_browser">Open in browser</string>
+    <string name="rw_sub_info_btn_close">Close</string>
+    <string name="rw_sub_info_not_found">Subscription not found</string>
+
+    <string name="rw_announce_dismiss">Dismiss</string>
+
+    <string name="rw_pref_hwid_info_title">Device identifier</string>
+    <string name="rw_pref_hwid_info_summary">Show the HWID this device sends to Remnawave subscriptions</string>
+</resources>
