@@ -36,6 +36,9 @@
                     android:layout_height="match_parent"
                     android:orientation="vertical">
 
+                    <!-- REMNAWAVE-HWID -->
+                    <include layout="@layout/view_announce_banner" />
+
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/progress_bar"
                         android:layout_width="match_parent"
