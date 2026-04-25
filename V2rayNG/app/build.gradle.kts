@@ -161,6 +161,7 @@ dependencies {
     implementation(libs.mmkv.static)
     implementation(libs.gson)
     implementation(libs.okhttp)
+    testImplementation(libs.mockwebserver) // REMNAWAVE-HWID:
 
     // Reactive and Utility Libraries
     implementation(libs.kotlinx.coroutines.android)
