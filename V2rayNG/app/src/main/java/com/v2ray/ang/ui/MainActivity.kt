@@ -1,6 +1,9 @@
 package com.v2ray.ang.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.net.Uri
 import android.net.VpnService
@@ -8,6 +11,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -25,6 +29,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.databinding.ActivityMainBinding
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.PermissionType
+import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.handler.AngConfigManager
@@ -49,6 +54,27 @@ class MainActivity : HelperBaseActivity(), NavigationView.OnNavigationItemSelect
     private lateinit var groupPagerAdapter: GroupPagerAdapter
     private var tabMediator: TabLayoutMediator? = null
 
+    // REMNAWAVE-HWID:
+    private var rwAnnounceBanner: com.v2ray.ang.remnawave.ui.AnnounceBanner? = null
+
+    // REMNAWAVE-HWID:
+    private val rwHwidDenialReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            if (intent?.getIntExtra("key", 0) != com.v2ray.ang.remnawave.BuildConfigRemnawave.MSG_HWID_DENIED) return
+            val payload = intent.serializable<java.util.HashMap<String, String?>>("content") ?: return
+            val reason = payload["reason"]?.let {
+                runCatching { com.v2ray.ang.remnawave.subscription.HwidDenialReason.valueOf(it) }.getOrNull()
+            } ?: return
+            val announce = payload["announce"]
+            com.v2ray.ang.remnawave.ui.HwidDenialDialog.show(
+                this@MainActivity,
+                reason,
+                announce,
+                onRetry = { importConfigViaSub() },
+            )
+        }
+    }
+
     private val requestVpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) {
             startV2Ray()
@@ -68,6 +94,17 @@ class MainActivity : HelperBaseActivity(), NavigationView.OnNavigationItemSelect
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupToolbar(binding.toolbar, false, getString(R.string.title_server))
+
+        // REMNAWAVE-HWID:
+        findViewById<View?>(R.id.rw_announce_banner)?.let {
+            rwAnnounceBanner = com.v2ray.ang.remnawave.ui.AnnounceBanner(it)
+        }
+        ContextCompat.registerReceiver(
+            this,
+            rwHwidDenialReceiver,
+            IntentFilter(AppConfig.BROADCAST_ACTION_ACTIVITY),
+            Utils.receiverFlags(),
+        )
 
         // setup viewpager and tablayout
         groupPagerAdapter = GroupPagerAdapter(this, emptyList())
@@ -459,6 +496,12 @@ class MainActivity : HelperBaseActivity(), NavigationView.OnNavigationItemSelect
                 if (result.configCount > 0) {
                     mainViewModel.reloadServerList()
                 }
+                // REMNAWAVE-HWID:
+                val firstAnnounce = MmkvManager.decodeSubscriptions()
+                    .asSequence()
+                    .mapNotNull { it.subscription.announceText?.takeIf { t -> t.isNotBlank() } }
+                    .firstOrNull()
+                rwAnnounceBanner?.showIfNew(firstAnnounce)
                 hideLoading()
             }
         }
@@ -644,6 +687,8 @@ class MainActivity : HelperBaseActivity(), NavigationView.OnNavigationItemSelect
 
     override fun onDestroy() {
         tabMediator?.detach()
+        // REMNAWAVE-HWID:
+        runCatching { unregisterReceiver(rwHwidDenialReceiver) }
         super.onDestroy()
     }
 }
