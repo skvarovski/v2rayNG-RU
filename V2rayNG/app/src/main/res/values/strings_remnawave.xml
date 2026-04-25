@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- REMNAWAVE-HWID: keep all keys prefixed `rw_` so they merge cleanly. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingTranslation">
     <string name="rw_hwid_denial_title_max_devices">Device limit reached</string>
     <string name="rw_hwid_denial_title_not_supported">Device not registered</string>
     <string name="rw_hwid_denial_default_max_devices">You have reached the maximum number of devices for this subscription. Remove a device in the panel or contact support.</string>
