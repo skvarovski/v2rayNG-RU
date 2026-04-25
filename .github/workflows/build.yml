@@ -1,14 +1,14 @@
 name: Build APK
 
+# REMNAWAVE-HWID: builds happen only when feature/hwid moves; main is a pure mirror.
 on:
+  push:
+    branches: [feature/hwid]
   workflow_dispatch:
     inputs:
       release_tag:
+        description: 'Release tag for APK upload'
         required: false
-        type: string
-  push:
-    branches:
-      - master
 
 jobs:
   build:
